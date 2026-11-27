@@ -1,5 +1,20 @@
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
+
+const privacyGuarantees = [
+  {
+    title: 'Sem envio para servidores',
+    detail: 'O processamento acontece inteiramente no seu navegador.',
+  },
+  {
+    title: 'Sem conta nem armazenamento',
+    detail: 'A imagem permanece apenas na memória temporária durante a edição.',
+  },
+  {
+    title: 'Controle manual e transparente',
+    detail: 'Você escolhe cada tarja e revisa o resultado antes de compartilhar.',
+  },
+]
 
 const questions = [
   {
@@ -8,7 +23,7 @@ const questions = [
   },
   {
     question: 'A ferramenta identifica informações sensíveis automaticamente?',
-    answer: 'Ainda não. Você escolhe manualmente quais partes da imagem deseja ocultar. Antes de compartilhar, revise o resultado para conferir se nenhuma informação ficou exposta.',
+    answer: 'Não. Você escolhe manualmente quais partes da imagem deseja ocultar. Antes de compartilhar, revise o resultado para conferir se nenhuma informação ficou exposta.',
   },
   {
     question: 'Como faço para ocultar uma informação?',
@@ -49,7 +64,7 @@ export function PublicInformation() {
                     <path
                       d="M2 8H19M19 8L13 2M19 8L13 14"
                       stroke="currentColor"
-                      strokeWidth="2.2"
+                      strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -58,7 +73,7 @@ export function PublicInformation() {
                     <path
                       d="M3 4H10C12.2091 4 14 5.79086 14 8V15M14 15L9.5 10.5M14 15L18.5 10.5"
                       stroke="currentColor"
-                      strokeWidth="2.2"
+                      strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -117,39 +132,64 @@ export function PublicInformation() {
       </section>
 
       <section id="privacidade" className="public-section public-section--privacy" aria-labelledby="privacy-title">
-        <h2 id="privacy-title">Privacidade no navegador</h2>
-        <div className="public-prose">
-          <p>A edição acontece localmente no seu navegador, sem upload do screenshot para a aplicação. Você seleciona manualmente o que deseja ocultar e revisa o resultado antes de compartilhar.</p>
-          <p>A imagem fica temporariamente na memória durante a edição e não é salva em conta ou banco de dados. Downloads e conteúdo copiado são gerenciados pelo seu navegador e dispositivo. A hospedagem entrega os arquivos da aplicação e pode registrar dados técnicos de navegação, sem receber o screenshot editado.</p>
+        <div className="privacy-layout">
+          <div className="privacy-layout__lead">
+            <h2 id="privacy-title">Privacidade no navegador</h2>
+            <div className="public-prose">
+              <p>A edição acontece localmente no seu navegador, sem upload do screenshot para a aplicação. Você seleciona manualmente o que deseja ocultar e revisa o resultado antes de compartilhar.</p>
+              <p>A imagem fica temporariamente na memória durante a edição e não é salva em conta ou banco de dados. Downloads e conteúdo copiado são gerenciados pelo seu navegador e dispositivo. A hospedagem entrega os arquivos da aplicação e pode registrar dados técnicos de navegação, sem receber o screenshot editado.</p>
+            </div>
+          </div>
+
+          <ul className="privacy-points" aria-label="Garantias de privacidade">
+            {privacyGuarantees.map(({ title, detail }) => (
+              <li className="privacy-points__item" key={title}>
+                <span className="privacy-points__icon" aria-hidden="true">
+                  <Check size={14} strokeWidth={2.4} />
+                </span>
+                <div>
+                  <strong className="privacy-points__title">{title}</strong>
+                  <p className="privacy-points__detail">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="public-section" aria-labelledby="faq-title">
-        <h2 id="faq-title">Perguntas frequentes</h2>
-        <div className="faq">
-          {questions.map(({ question, answer }, index) => {
-            const isOpen = openQuestion === index
-            return (
-              <div className="faq__item" key={question}>
-                <h3>
-                  <button
-                    type="button"
-                    id={`faq-question-${index}`}
-                    className="faq__question"
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    onClick={() => setOpenQuestion(isOpen ? null : index)}
-                  >
-                    {question}
-                    <ChevronDown size={18} aria-hidden="true" />
-                  </button>
-                </h3>
-                <div id={`faq-answer-${index}`} className="faq__answer" hidden={!isOpen}>
-                  <p>{answer}</p>
+      <section className="public-section public-section--faq" aria-labelledby="faq-title">
+        <div className="faq-layout">
+          <div className="faq-layout__header">
+            <h2 id="faq-title">Perguntas frequentes</h2>
+            <p className="faq-layout__subtitle">
+              Dúvidas comuns sobre privacidade, edição manual e download das imagens.
+            </p>
+          </div>
+          <div className="faq">
+            {questions.map(({ question, answer }, index) => {
+              const isOpen = openQuestion === index
+              return (
+                <div className="faq__item" key={question}>
+                  <h3>
+                    <button
+                      type="button"
+                      id={`faq-question-${index}`}
+                      className="faq__question"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${index}`}
+                      onClick={() => setOpenQuestion(isOpen ? null : index)}
+                    >
+                      {question}
+                      <ChevronDown size={18} aria-hidden="true" />
+                    </button>
+                  </h3>
+                  <div id={`faq-answer-${index}`} className="faq__answer" hidden={!isOpen}>
+                    <p>{answer}</p>
+                  </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
       </section>
     </div>

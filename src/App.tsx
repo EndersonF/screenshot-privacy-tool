@@ -210,6 +210,18 @@ export default function App() {
     if (file) void requestImage(file)
   }
 
+  const onTrySampleImage = useCallback(async () => {
+    try {
+      const response = await fetch('/demo-original.png')
+      if (!response.ok) throw new Error('Falha ao buscar imagem de exemplo.')
+      const blob = await response.blob()
+      const file = new File([blob], 'exemplo-conversa.png', { type: blob.type || 'image/png' })
+      await requestImage(file)
+    } catch {
+      setMessage('Não foi possível abrir a imagem de exemplo.', 'error')
+    }
+  }, [requestImage, setMessage])
+
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
       const item = Array.from(event.clipboardData?.items ?? []).find(
@@ -447,6 +459,7 @@ export default function App() {
               status={status}
               modifierKey={MODIFIER_KEY}
               onChooseFile={() => fileInputRef.current?.click()}
+              onTrySample={() => void onTrySampleImage()}
               chooseButtonRef={chooseButtonRef}
             />
             <PublicInformation />

@@ -1,5 +1,5 @@
 import { ImagePlus, Lock } from 'lucide-react'
-import type { RefObject } from 'react'
+import type { MouseEvent, RefObject } from 'react'
 import { Feedback } from './Feedback'
 import type { Status } from './Feedback'
 
@@ -8,10 +8,23 @@ type EmptyStateProps = {
   status: Status
   modifierKey: string
   onChooseFile: () => void
+  onTrySample: () => void
   chooseButtonRef: RefObject<HTMLButtonElement | null>
 }
 
-export function EmptyState({ isDragging, status, modifierKey, onChooseFile, chooseButtonRef }: EmptyStateProps) {
+export function EmptyState({
+  isDragging,
+  status,
+  modifierKey,
+  onChooseFile,
+  onTrySample,
+  chooseButtonRef,
+}: EmptyStateProps) {
+  const onDropzoneClick = (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest('button, a')) return
+    onChooseFile()
+  }
+
   return (
     <div className="empty">
       <div className="empty__inner">
@@ -23,6 +36,7 @@ export function EmptyState({ isDragging, status, modifierKey, onChooseFile, choo
         <section
           className={`dropzone${isDragging ? ' dropzone--active' : ''}`}
           aria-label="Área para colar ou arrastar uma imagem"
+          onClick={onDropzoneClick}
         >
           <span className="dropzone__icon" aria-hidden="true">
             <ImagePlus size={26} strokeWidth={1.6} />
@@ -31,22 +45,32 @@ export function EmptyState({ isDragging, status, modifierKey, onChooseFile, choo
             <p className="dropzone__title">Solte a imagem para começar</p>
           ) : (
             <>
-              <p className="dropzone__title">
+              <p className="dropzone__title dropzone__title--desktop">
                 Cole um screenshot com <span className="dropzone__shortcut"><kbd>{modifierKey}</kbd> <kbd>V</kbd></span>
               </p>
-              <p className="dropzone__hint">ou arraste uma imagem para esta área</p>
+              <p className="dropzone__hint dropzone__hint--desktop">ou arraste uma imagem para esta área</p>
+              <p className="dropzone__title dropzone__title--mobile">Escolha um print ou imagem</p>
+              <p className="dropzone__hint dropzone__hint--mobile">Selecione da galeria ou dos arquivos do aparelho</p>
             </>
           )}
           <button
             ref={chooseButtonRef}
             type="button"
-            className="btn btn--secondary dropzone__choose"
+            className="btn btn--primary dropzone__choose"
             onClick={onChooseFile}
           >
             Escolher arquivo
           </button>
+          <p className="dropzone__formats">PNG, JPG ou WebP</p>
           <Feedback status={status} className="dropzone__feedback" />
         </section>
+
+        <p className="empty__sample">
+          Quer experimentar antes?{' '}
+          <button type="button" className="link-button" onClick={onTrySample}>
+            Testar com imagem de exemplo
+          </button>
+        </p>
 
         <p className="privacy-note">
           <Lock size={14} strokeWidth={2} aria-hidden="true" />

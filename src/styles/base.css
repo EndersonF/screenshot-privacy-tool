@@ -167,6 +167,25 @@ kbd {
   background: var(--primary-hover);
 }
 
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  font: 500 inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--duration) var(--ease);
+}
+
+.link-button:hover {
+  color: var(--accent-hover);
+}
+
 /* ------------------------------------------------------------------
    Mensagens
    ------------------------------------------------------------------ */
