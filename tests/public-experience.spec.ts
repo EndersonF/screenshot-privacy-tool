@@ -189,3 +189,35 @@ test('seção Como funciona exibe comparativo estático Antes e Depois com asset
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })
+
+test('dropzone é clicável, botão de exemplo abre o editor e mobile respeita copy e alvos de toque', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+
+  // No desktop, a demo Antes/Depois renderiza com boa legibilidade (>= 300px por imagem)
+  const beforeImg = page.getByRole('img', { name: 'Conversa fictícia de atendimento com e-mail e telefone visíveis.' })
+  await beforeImg.scrollIntoViewIfNeeded()
+  expect((await beforeImg.boundingBox())!.width).toBeGreaterThanOrEqual(300)
+
+  // Clicar no corpo da dropzone (fora do botão) dispara o filechooser
+  const dropzone = page.getByRole('region', { name: 'Área para colar ou arrastar uma imagem' })
+  await dropzone.scrollIntoViewIfNeeded()
+  const chooserPromise = page.waitForEvent('filechooser')
+  await dropzone.click({ position: { x: 24, y: 24 } })
+  await chooserPromise
+
+  // Link discreto "Testar com imagem de exemplo" abre a imagem de demonstração no editor
+  await page.getByRole('button', { name: 'Testar com imagem de exemplo' }).click()
+  await expect(page.locator('canvas')).toHaveAttribute('width', '400')
+  await expect(page.locator('canvas')).toHaveAttribute('height', '440')
+
+  // Volta para a LP e valida ergonomia mobile em 390x844
+  await page.getByRole('button', { name: 'Nova imagem' }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.dropzone__title--mobile')).toBeVisible()
+  await expect(page.locator('.dropzone__title--desktop')).toBeHidden()
+  expect((await page.getByRole('button', { name: 'Escolher arquivo' }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  for (const link of await page.locator('.public-nav a, .public-footer a').all()) {
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  }
+})
