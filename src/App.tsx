@@ -10,6 +10,7 @@ import {
   undo,
 } from './redaction'
 import type { History, Rect } from './redaction'
+import { buildProtectedFilename } from './exportFilename'
 import { ConfirmationDialog } from './components/ConfirmationDialog'
 import type { PendingAction } from './components/ConfirmationDialog'
 import { EditorToolbar } from './components/EditorToolbar'
@@ -17,8 +18,10 @@ import { EmptyState } from './components/EmptyState'
 import { Feedback } from './components/Feedback'
 import { PublicInformation } from './components/PublicInformation'
 import { PublicFooter, PublicHeader } from './components/PublicLayout'
+import { SelectionPopover } from './components/SelectionPopover'
 import { ZoomControls } from './components/ZoomControls'
 import { useCanvasInteraction } from './hooks/useCanvasInteraction'
+import { useEditorShortcuts } from './hooks/useEditorShortcuts'
 import { useEditorStatus } from './hooks/useEditorStatus'
 import { useImageExport } from './hooks/useImageExport'
 import { useImageView } from './useImageView'
@@ -34,11 +37,14 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const chooseButtonRef = useRef<HTMLButtonElement>(null)
   const newImageButtonRef = useRef<HTMLButtonElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const loadSequence = useRef(0)
 
   const [image, setImage] = useState<ImageBitmap | null>(null)
+  const [sourceName, setSourceName] = useState<string | null>(null)
   const [moving, setMoving] = useState(false)
+  const [spacePanning, setSpacePanning] = useState(false)
   const [history, setHistory] = useState(emptyHistory)
   const historyRef = useRef(history)
   const [selection, setSelection] = useState<Rect | null>(null)
@@ -46,6 +52,8 @@ export default function App() {
   const [draggingFile, setDraggingFile] = useState(false)
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
   const pendingActionRef = useRef<PendingAction | null>(null)
+
+  const effectiveMoving = moving || spacePanning
 
   const {
     status,
@@ -60,6 +68,7 @@ export default function App() {
 
   const {
     gestureActive,
+    isDraggingSelection,
     hasActiveSelectionDrag,
     cancelSelection,
     cancelActiveGesture,
@@ -74,7 +83,7 @@ export default function App() {
     viewAction,
   } = useCanvasInteraction({
     image,
-    moving,
+    moving: effectiveMoving,
     appliedRedactions: history.applied,
     setSelection,
     setSelectedRedaction,
@@ -83,9 +92,12 @@ export default function App() {
 
   const { canvasRef, viewportRef, scale, canZoomIn, canZoomOut, zoom, fit } = useImageView(image, cancelActiveGesture)
 
+  const getDownloadFilename = useCallback(() => buildProtectedFilename(sourceName), [sourceName])
+
   const { invalidateExportSession, performCopy, performDownload } = useImageExport({
     image,
     redactions: history.applied,
+    getDownloadFilename,
     setExportMessage,
   })
 
@@ -101,11 +113,13 @@ export default function App() {
     setPendingAction(action)
   }, [])
 
-  const commitImage = useCallback((bitmap: ImageBitmap) => {
+  const commitImage = useCallback((bitmap: ImageBitmap, nextSourceName: string | null) => {
     invalidateExportSession()
     resetInteraction()
     setImage(bitmap)
+    setSourceName(nextSourceName)
     setMoving(false)
+    setSpacePanning(false)
     updateHistory(emptyHistory)
     setSelection(null)
     setSelectedRedaction(null)
@@ -117,7 +131,9 @@ export default function App() {
     resetInteraction()
     loadSequence.current += 1
     setImage(null)
+    setSourceName(null)
     setMoving(false)
+    setSpacePanning(false)
     updateHistory(emptyHistory)
     setSelection(null)
     setSelectedRedaction(null)
@@ -140,26 +156,77 @@ export default function App() {
         bitmap.close()
         return
       }
+      const nextSourceName = file.name || null
       if (historyRef.current.applied.length > 0) {
         returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-        showPendingAction({ kind: 'replace', bitmap, sourceName: file.name || null, previousStatus })
+        showPendingAction({ kind: 'replace', bitmap, sourceName: nextSourceName, previousStatus })
       } else {
-        commitImage(bitmap)
+        commitImage(bitmap, nextSourceName)
       }
     } catch {
       if (request === loadSequence.current) setMessage('Não foi possível abrir esta imagem.', 'error')
     }
   }, [commitImage, setMessage, showPendingAction, snapshotStatus])
 
+  const onHide = useCallback(() => {
+    if (!selection) return
+    updateHistory((current) => applyRedaction(current, selection))
+    setSelection(null)
+    setSelectedRedaction(null)
+    setMessage('Região ocultada.')
+  }, [selection, setMessage, updateHistory])
+
+  const onRemove = useCallback(() => {
+    if (selectedRedaction === null) return
+    updateHistory((current) => removeRedaction(current, selectedRedaction))
+    setSelectedRedaction(null)
+    setMessage('Ocultação removida. Você pode desfazer esta ação.')
+  }, [selectedRedaction, setMessage, updateHistory])
+
+  const onUndo = useCallback(() => {
+    updateHistory(undo)
+    setSelectedRedaction(null)
+    setMessage('Última edição desfeita.')
+  }, [setMessage, updateHistory])
+
+  const onRedo = useCallback(() => {
+    updateHistory(redo)
+    setSelectedRedaction(null)
+    setMessage('Edição refeita.')
+  }, [setMessage, updateHistory])
+
+  const hasSelectionOrDrag = useCallback(
+    () => hasActiveSelectionDrag() || selection !== null || selectedRedaction !== null,
+    [hasActiveSelectionDrag, selection, selectedRedaction],
+  )
+
+  useEditorShortcuts({
+    enabled: image !== null && pendingAction === null,
+    canHide: selection !== null,
+    canRemove: selectedRedaction !== null,
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+    hasSelectionOrDrag,
+    onHide,
+    onRemove,
+    onUndo,
+    onRedo,
+    onCancelSelection: cancelSelection,
+    onSpacePanChange: setSpacePanning,
+  })
+
   useEffect(() => {
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || pendingActionRef.current) return
-      if (!hasActiveSelectionDrag() && !selection && selectedRedaction === null) return
-      cancelSelection()
+    const viewport = viewportRef.current
+    if (!image || !viewport) return
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return
+      event.preventDefault()
+      if (event.deltaY === 0) return
+      viewAction(() => zoom(event.deltaY < 0 ? 1 : -1, { x: event.clientX, y: event.clientY }))
     }
-    window.addEventListener('keydown', onEscape)
-    return () => window.removeEventListener('keydown', onEscape)
-  }, [selection, selectedRedaction, cancelSelection, hasActiveSelectionDrag])
+    viewport.addEventListener('wheel', onWheel, { passive: false })
+    return () => viewport.removeEventListener('wheel', onWheel)
+  }, [image, viewportRef, viewAction, zoom])
 
   const cancelPendingAction = () => {
     const action = pendingActionRef.current
@@ -185,7 +252,7 @@ export default function App() {
       clearEditor()
       window.requestAnimationFrame(() => chooseButtonRef.current?.focus())
     } else if (action.kind === 'replace') {
-      commitImage(action.bitmap)
+      commitImage(action.bitmap, action.sourceName)
       window.requestAnimationFrame(() => newImageButtonRef.current?.focus())
     } else {
       if (action.format === 'copy') void performCopy()
@@ -308,33 +375,6 @@ export default function App() {
     else setMessage('Solte um arquivo de imagem compatível. Arquivos SVG não são aceitos.', 'error')
   }
 
-  const onHide = () => {
-    if (!selection) return
-    updateHistory((current) => applyRedaction(current, selection))
-    setSelection(null)
-    setSelectedRedaction(null)
-    setMessage('Região ocultada.')
-  }
-
-  const onRemove = () => {
-    if (selectedRedaction === null) return
-    updateHistory((current) => removeRedaction(current, selectedRedaction))
-    setSelectedRedaction(null)
-    setMessage('Ocultação removida. Você pode desfazer esta ação.')
-  }
-
-  const onUndo = () => {
-    updateHistory(undo)
-    setSelectedRedaction(null)
-    setMessage('Última edição desfeita.')
-  }
-
-  const onRedo = () => {
-    updateHistory(redo)
-    setSelectedRedaction(null)
-    setMessage('Edição refeita.')
-  }
-
   const onCopy = () => {
     if (!image) return
     clearDownloadHelp()
@@ -356,6 +396,10 @@ export default function App() {
     }
   }
 
+  const popoverRect = selection ?? (selectedRedaction !== null ? history.applied[selectedRedaction] ?? null : null)
+  const popoverMode = selection ? 'pending' : selectedRedaction !== null ? 'applied' : null
+  const popoverVisible = !gestureActive && !isDraggingSelection && !effectiveMoving && pendingAction === null && popoverRect !== null
+
   return (
     <div className="app" onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
       <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={onFileChange} />
@@ -371,6 +415,7 @@ export default function App() {
             canRedo={history.future.length > 0}
             hasRedactions={history.applied.length > 0}
             moving={moving}
+            modifierKey={MODIFIER_KEY}
             onHide={onHide}
             onRemove={onRemove}
             onUndo={onUndo}
@@ -396,10 +441,10 @@ export default function App() {
               onFit={() => viewAction(fit)}
               onToggleMoving={() => viewAction(() => setMoving((current) => !current))}
             />
-            <div className="stage">
+            <div ref={stageRef} className="stage">
               <div
                 ref={viewportRef}
-                className={`image-viewport${moving ? ' image-viewport--moving' : ''}${gestureActive && moving ? ' image-viewport--dragging' : ''}`}
+                className={`image-viewport${effectiveMoving ? ' image-viewport--moving' : ''}${gestureActive && effectiveMoving ? ' image-viewport--dragging' : ''}`}
                 role="region"
                 aria-label="Visualização da imagem"
                 aria-describedby="view-mode-hint"
@@ -416,7 +461,7 @@ export default function App() {
                     className="editor-canvas"
                     width={image.width}
                     height={image.height}
-                    aria-label={moving ? 'Screenshot; modo mover imagem' : 'Screenshot; arraste para selecionar a região a ocultar'}
+                    aria-label={effectiveMoving ? 'Screenshot; modo mover imagem' : 'Screenshot; arraste para selecionar a região a ocultar'}
                     onPointerDown={onPointerDown}
                     onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp}
@@ -425,6 +470,18 @@ export default function App() {
                   />
                 </div>
               </div>
+              <SelectionPopover
+                stageRef={stageRef}
+                viewportRef={viewportRef}
+                canvasRef={canvasRef}
+                rect={popoverRect}
+                mode={popoverMode}
+                scale={scale}
+                visible={popoverVisible}
+                onHide={onHide}
+                onCancel={cancelSelection}
+                onRemove={onRemove}
+              />
             </div>
             {draggingFile && (
               <div className="drop-overlay" aria-hidden="true">

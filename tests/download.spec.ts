@@ -58,7 +58,7 @@ async function downloadPng(page: Page, withoutRedactions = false) {
     await page.getByRole('button', { name: 'Continuar mesmo assim' }).click()
   }
   const download = await requested
-  expect(download.suggestedFilename()).toBe('screenshot-protegido.png')
+  expect(download.suggestedFilename()).toBe('synthetic-protegido.png')
   // A conclusão do download gerenciado pelo Playwright não comprova salvamento no iPhone.
   expect(await download.failure()).toBeNull()
   const stream = await download.createReadStream()
@@ -199,7 +199,7 @@ for (const fault of ['generate', 'url', 'click'] as const) {
     await page.getByRole('button', { name: 'Baixar PNG' }).click()
     await expectExportFeedback(page, fault === 'generate'
       ? 'Não foi possível gerar o PNG desta imagem.'
-      : 'Não foi possível solicitar o download. Tente novamente.')
+      : 'Não foi possível solicitar o download. Tente novamente ou use “Copiar imagem protegida”.')
     const state = await lifecycle(page)
     expect(state.created).toHaveLength(fault === 'click' ? 1 : 0)
     expect(state.revoked).toEqual([])

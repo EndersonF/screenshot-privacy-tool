@@ -82,7 +82,13 @@ export function useImageExport({
         true,
       )
     } catch {
-      setExportMessage('Não foi possível solicitar o download. Tente novamente.', 'error')
+      const canCopy = typeof navigator.clipboard?.write === 'function' && typeof ClipboardItem !== 'undefined'
+      setExportMessage(
+        canCopy
+          ? 'Não foi possível solicitar o download. Tente novamente ou use “Copiar imagem protegida”.'
+          : 'Não foi possível solicitar o download. Tente novamente.',
+        'error',
+      )
     } finally {
       link?.remove()
       if (url) {

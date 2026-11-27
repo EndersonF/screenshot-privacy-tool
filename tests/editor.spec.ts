@@ -336,7 +336,7 @@ test('revoga a URL temporária mesmo se o download falhar após sua criação', 
   })
 
   await page.getByRole('button', { name: 'Baixar PNG' }).click()
-  await expect(page.getByRole('status')).toHaveText('Não foi possível solicitar o download. Tente novamente.')
+  await expect(page.getByRole('status')).toHaveText('Não foi possível solicitar o download. Tente novamente ou use “Copiar imagem protegida”.')
   await expect.poll(() => page.evaluate(() => window.__revokedUrls?.length ?? 0)).toBe(1)
   await expect(page.locator('a[download]')).toHaveCount(0)
 })

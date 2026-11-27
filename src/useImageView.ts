@@ -99,13 +99,39 @@ export function useImageView(image: ImageBitmap | null, onGeometryChange: () => 
     }
   }, [image, onGeometryChange, centerPoint, display])
 
-  const zoom = useCallback((direction: 1 | -1) => {
+  const zoom = useCallback((direction: 1 | -1, clientPoint?: Point) => {
+    const viewport = viewportRef.current
+    const canvas = canvasRef.current
     const current = viewRef.current
-    if (!current) return
+    if (!viewport || !canvas || !image || !current) return
     const nextScale = Math.max(current.minimum, Math.min(MAX_SCALE, current.scale * SCALE_STEP ** direction))
     if (nextScale === current.scale) return
-    display({ ...current, scale: nextScale, fitting: nextScale === current.minimum }, centerPoint())
-  }, [centerPoint, display])
+
+    if (!clientPoint) {
+      display({ ...current, scale: nextScale, fitting: nextScale === current.minimum }, centerPoint())
+      return
+    }
+
+    const bounds = viewport.getBoundingClientRect()
+    const displayed = canvas.getBoundingClientRect()
+    const offsetX = clientPoint.x - (bounds.left + viewport.clientLeft)
+    const offsetY = clientPoint.y - (bounds.top + viewport.clientTop)
+    const imageX = (clientPoint.x - displayed.left) * image.width / displayed.width
+    const imageY = (clientPoint.y - displayed.top) * image.height / displayed.height
+    canvas.style.width = `${image.width * nextScale}px`
+    canvas.style.height = `${image.height * nextScale}px`
+    viewport.scrollLeft = imageX * nextScale + canvas.offsetLeft - offsetX
+    viewport.scrollTop = imageY * nextScale + canvas.offsetTop - offsetY
+    viewRef.current = {
+      ...current,
+      scale: nextScale,
+      fitting: nextScale === current.minimum,
+      scrollLeft: viewport.scrollLeft,
+      scrollTop: viewport.scrollTop,
+    }
+    setScale(nextScale)
+    setMinimum(current.minimum)
+  }, [centerPoint, display, image])
 
   const fit = useCallback(() => {
     const current = viewRef.current

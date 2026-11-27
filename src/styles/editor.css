@@ -186,6 +186,34 @@
   transition-property: none;
 }
 
+.selection-popover {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-canvas);
+  animation: fade 120ms var(--ease) both;
+}
+
+.selection-popover__btn {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 0.82rem;
+}
+
+.selection-popover__close {
+  width: 30px;
+  height: 30px;
+  color: var(--text-secondary);
+}
+
 .drop-overlay {
   position: absolute;
   inset: 12px;

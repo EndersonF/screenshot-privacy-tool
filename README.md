@@ -22,11 +22,11 @@ O projeto foi construído com essa colaboração. Como mantenedor, continuo resp
 
 ## Como usar
 
-1. **Adicione a imagem:** cole um screenshot com `Ctrl+V` (ou `⌘+V`), arraste uma imagem para a tela ou clique em **Escolher arquivo**.
-2. **Selecione a região:** arraste o mouse ou use o dedo na tela para marcar a área que deseja esconder. Para detalhes pequenos ou textos compactos, use os controles de zoom (+ e -) e ative o modo **Mover imagem** para navegar por arraste com o mouse ou um dedo. Desative o modo para voltar a selecionar.
-3. **Confirme a ocultação:** confira o retângulo marcado e clique em **Ocultar região** (a tecla `Escape` cancela uma seleção pendente).
-4. **Revise o print completo:** repita o processo nas demais áreas sensíveis. Use a ação **Imagem inteira** para recuperar o enquadramento completo. Caso queira excluir uma tarja, clique ou toque sobre ela para selecioná-la e pressione **Remover ocultação**.
-5. **Compartilhe com segurança:** use **Copiar imagem protegida** para colar diretamente no seu app de destino ou **Baixar PNG** para salvar o arquivo final.
+1. **Adicione a imagem:** cole um screenshot com `Ctrl+V` (ou `⌘+V`), arraste uma imagem para a tela, clique na área de envio (ou em **Escolher arquivo**) ou experimente em um clique com **Testar com imagem de exemplo**.
+2. **Selecione a região:** arraste o mouse ou use o dedo na tela para marcar a área que deseja esconder. Para detalhes pequenos ou textos compactos, use os controles de zoom (`+` e `-`, ou `Ctrl`/`⌘` + scroll) e ative o modo **Mover imagem** (ou segure `Espaço` no teclado) para navegar pela imagem ampliada.
+3. **Confirme a ocultação:** confira o retângulo marcado e confirme em **Ocultar região**, no botão contextual próximo à seleção ou pressionando `Enter` (`Escape` cancela a seleção pendente).
+4. **Revise o print completo:** repita o processo nas demais áreas sensíveis. Use a ação **Imagem inteira** para recuperar o enquadramento completo. Caso queira excluir uma tarja, clique ou toque sobre ela para selecioná-la e pressione **Remover ocultação** (ou `Delete`/`Backspace`).
+5. **Compartilhe com segurança:** use **Copiar imagem protegida** para colar diretamente no seu app de destino ou **Baixar PNG** para salvar o arquivo final (`<nome>-protegido.png` ou `tampei-AAAAMMDD-HHMM.png`).
 
 ## O que o Tampei v0.1 oferece
 
@@ -59,7 +59,8 @@ O projeto foi construído com essa colaboração. Como mantenedor, continuo resp
 - O núcleo de redaction é modular e independente de UI (`src/redaction.ts`).
 - **Lucide Icons** para os ícones da interface.
 - **CSS Vanilla** com tipografia System UI nativa (sem fontes externas e sem bibliotecas de estilização pesadas).
-- **Playwright** para suíte de testes de integração e ponta a ponta cobrindo interações, gestos de ponteiro, zoom e acessibilidade.
+- **Vitest** para testes unitários rápidos do núcleo puro (`src/redaction.ts`, `src/exportFilename.ts`).
+- **Playwright** para suíte de testes de integração e ponta a ponta cobrindo interações, atalhos, gestos de ponteiro, zoom e acessibilidade.
 
 ## Executar e testar localmente
 
@@ -73,8 +74,10 @@ npm run dev
 Para validar a qualidade e integridade do projeto:
 
 ```sh
-npm run build
+npm run typecheck
 npm run lint
+npm run test:unit
+npm run build
 npm test
 ```
 
