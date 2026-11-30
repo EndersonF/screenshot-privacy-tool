@@ -98,6 +98,17 @@
   right: -4px;
 }
 
+.hero-selection__cursor {
+  position: absolute;
+  right: -13px;
+  bottom: -16px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+}
+
 .empty__subtitle {
   max-width: 34rem;
   margin: 14px auto 0;
@@ -219,7 +230,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 8px;
+  gap: 4px 6px;
   margin-top: 12px;
   color: var(--text-secondary);
   font-size: 0.8rem;
@@ -233,6 +244,10 @@
 
 .dropzone__meta-sep {
   opacity: 0.45;
+}
+
+.dropzone__sample {
+  padding-inline: 2px;
 }
 
 .dropzone__feedback {
@@ -376,11 +391,11 @@
   line-height: 1.6;
 }
 
-/* Trilha sequencial animada: Adicione -> Oculte -> Compartilhe. */
+/* Trilha horizontal em 3 colunas com onda sequencial de destaque. */
 .how-flow {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin: 22px 0 0;
   padding-top: 18px;
   border-top: 1px dashed var(--border-strong);
@@ -388,25 +403,26 @@
 
 .how-flow__step {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 11px;
-  width: fit-content;
+  gap: 7px;
   color: var(--text-secondary);
-  font-size: 0.93rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.01em;
+  text-align: center;
 }
 
 .how-flow__step:not(:last-child)::before,
 .how-flow__step:not(:last-child)::after {
   content: '';
   position: absolute;
-  left: 10px;
-  top: 23px;
-  width: 2px;
-  height: 13px;
+  top: 11px;
+  left: calc(50% + 15px);
+  width: calc(100% + 8px - 30px);
+  height: 2px;
   border-radius: 1px;
 }
 
@@ -416,8 +432,8 @@
 
 .how-flow__step:not(:last-child)::after {
   background: var(--success);
-  transform-origin: top;
-  transform: scaleY(0);
+  transform-origin: left;
+  transform: scaleX(0);
 }
 
 .how-flow__check {
@@ -425,119 +441,137 @@
   z-index: 1;
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid var(--border-strong);
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgba(29, 127, 69, 0.34);
   border-radius: 999px;
-  background: var(--surface);
-  color: #ffffff;
+  background: rgba(29, 127, 69, 0.1);
+  color: var(--success);
 }
 
 .how-flow__check svg {
-  opacity: 0;
-  transform: scale(0.45);
+  opacity: 1;
+  transform: scale(1);
 }
 
 .how-flow__step--1 {
-  animation: how-step-text-1 6.6s var(--ease) infinite;
+  animation: how-step-text-1 6.4s var(--ease) infinite;
 }
 
 .how-flow__step--1 .how-flow__check {
-  animation: how-step-badge-1 6.6s var(--ease) infinite;
-}
-
-.how-flow__step--1 .how-flow__check svg {
-  animation: how-step-icon-1 6.6s var(--ease) infinite;
+  animation: how-step-badge-1 6.4s var(--ease) infinite;
 }
 
 .how-flow__step--1::after {
-  animation: how-step-line-1 6.6s var(--ease) infinite;
+  animation: how-step-line-1 6.4s var(--ease) infinite;
 }
 
 .how-flow__step--2 {
-  animation: how-step-text-2 6.6s var(--ease) infinite;
+  animation: how-step-text-2 6.4s var(--ease) infinite;
 }
 
 .how-flow__step--2 .how-flow__check {
-  animation: how-step-badge-2 6.6s var(--ease) infinite;
-}
-
-.how-flow__step--2 .how-flow__check svg {
-  animation: how-step-icon-2 6.6s var(--ease) infinite;
+  animation: how-step-badge-2 6.4s var(--ease) infinite;
 }
 
 .how-flow__step--2::after {
-  animation: how-step-line-2 6.6s var(--ease) infinite;
+  animation: how-step-line-2 6.4s var(--ease) infinite;
 }
 
 .how-flow__step--3 {
-  animation: how-step-text-3 6.6s var(--ease) infinite;
+  animation: how-step-text-3 6.4s var(--ease) infinite;
 }
 
 .how-flow__step--3 .how-flow__check {
-  animation: how-step-badge-3 6.6s var(--ease) infinite;
-}
-
-.how-flow__step--3 .how-flow__check svg {
-  animation: how-step-icon-3 6.6s var(--ease) infinite;
+  animation: how-step-badge-3 6.4s var(--ease) infinite;
 }
 
 @keyframes how-step-text-1 {
   0%, 6%, 94%, 100% { color: var(--text-secondary); }
-  11%, 86% { color: var(--text); }
+  12%, 86% { color: var(--text); }
 }
 
 @keyframes how-step-badge-1 {
-  0%, 6%, 94%, 100% { background: var(--surface); border-color: var(--border-strong); transform: scale(1); }
-  11% { background: var(--success); border-color: var(--success); transform: scale(1.1); }
-  16%, 86% { background: var(--success); border-color: var(--success); transform: scale(1); }
-}
-
-@keyframes how-step-icon-1 {
-  0%, 7%, 94%, 100% { opacity: 0; transform: scale(0.45); }
-  12%, 86% { opacity: 1; transform: scale(1); }
+  0%, 6%, 94%, 100% {
+    background: rgba(29, 127, 69, 0.1);
+    border-color: rgba(29, 127, 69, 0.34);
+    color: var(--success);
+    transform: scale(1);
+  }
+  12% {
+    background: var(--success);
+    border-color: var(--success);
+    color: #ffffff;
+    transform: scale(1.1);
+  }
+  18%, 86% {
+    background: var(--success);
+    border-color: var(--success);
+    color: #ffffff;
+    transform: scale(1);
+  }
 }
 
 @keyframes how-step-line-1 {
-  0%, 16%, 94%, 100% { transform: scaleY(0); }
-  25%, 86% { transform: scaleY(1); }
+  0%, 16%, 94%, 100% { transform: scaleX(0); }
+  26%, 86% { transform: scaleX(1); }
 }
 
 @keyframes how-step-text-2 {
   0%, 26%, 94%, 100% { color: var(--text-secondary); }
-  31%, 86% { color: var(--text); }
+  32%, 86% { color: var(--text); }
 }
 
 @keyframes how-step-badge-2 {
-  0%, 26%, 94%, 100% { background: var(--surface); border-color: var(--border-strong); transform: scale(1); }
-  31% { background: var(--success); border-color: var(--success); transform: scale(1.1); }
-  36%, 86% { background: var(--success); border-color: var(--success); transform: scale(1); }
-}
-
-@keyframes how-step-icon-2 {
-  0%, 27%, 94%, 100% { opacity: 0; transform: scale(0.45); }
-  32%, 86% { opacity: 1; transform: scale(1); }
+  0%, 26%, 94%, 100% {
+    background: rgba(29, 127, 69, 0.1);
+    border-color: rgba(29, 127, 69, 0.34);
+    color: var(--success);
+    transform: scale(1);
+  }
+  32% {
+    background: var(--success);
+    border-color: var(--success);
+    color: #ffffff;
+    transform: scale(1.1);
+  }
+  38%, 86% {
+    background: var(--success);
+    border-color: var(--success);
+    color: #ffffff;
+    transform: scale(1);
+  }
 }
 
 @keyframes how-step-line-2 {
-  0%, 36%, 94%, 100% { transform: scaleY(0); }
-  45%, 86% { transform: scaleY(1); }
+  0%, 36%, 94%, 100% { transform: scaleX(0); }
+  46%, 86% { transform: scaleX(1); }
 }
 
 @keyframes how-step-text-3 {
   0%, 46%, 94%, 100% { color: var(--text-secondary); }
-  51%, 86% { color: var(--text); }
+  52%, 86% { color: var(--text); }
 }
 
 @keyframes how-step-badge-3 {
-  0%, 46%, 94%, 100% { background: var(--surface); border-color: var(--border-strong); transform: scale(1); }
-  51% { background: var(--success); border-color: var(--success); transform: scale(1.1); }
-  56%, 86% { background: var(--success); border-color: var(--success); transform: scale(1); }
-}
-
-@keyframes how-step-icon-3 {
-  0%, 47%, 94%, 100% { opacity: 0; transform: scale(0.45); }
-  52%, 86% { opacity: 1; transform: scale(1); }
+  0%, 46%, 94%, 100% {
+    background: rgba(29, 127, 69, 0.1);
+    border-color: rgba(29, 127, 69, 0.34);
+    color: var(--success);
+    transform: scale(1);
+  }
+  52% {
+    background: var(--success);
+    border-color: var(--success);
+    color: #ffffff;
+    transform: scale(1.1);
+  }
+  58%, 86% {
+    background: var(--success);
+    border-color: var(--success);
+    color: #ffffff;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -548,19 +582,14 @@
 
   .how-flow__step::after {
     animation: none;
-    transform: scaleY(1);
+    transform: scaleX(1);
   }
 
   .how-flow__check {
     animation: none;
     background: var(--success);
     border-color: var(--success);
-  }
-
-  .how-flow__check svg {
-    animation: none;
-    opacity: 1;
-    transform: scale(1);
+    color: #ffffff;
   }
 }
 
@@ -598,6 +627,19 @@
   height: 8px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.16);
+  transition: background-color 220ms var(--ease);
+}
+
+.how-demo:hover .how-demo__dots span:nth-child(1) {
+  background: #ff5f57;
+}
+
+.how-demo:hover .how-demo__dots span:nth-child(2) {
+  background: #febc2e;
+}
+
+.how-demo:hover .how-demo__dots span:nth-child(3) {
+  background: #28c840;
 }
 
 .how-demo__tag {
@@ -880,6 +922,22 @@
    Responsivo da Landing Page (ordem decrescente de breakpoint)
    ------------------------------------------------------------------ */
 @media (max-width: 880px) {
+  .public-nav a,
+  .public-footer a {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+
+  .dropzone__choose {
+    height: 44px;
+    padding: 0 22px;
+  }
+
+  .dropzone__sample {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+
   .public-section--how {
     padding: 36px 0 44px;
   }
@@ -891,7 +949,7 @@
   }
 
   .how-copy {
-    max-width: 34rem;
+    max-width: none;
   }
 
   .how-lead {
@@ -899,11 +957,12 @@
   }
 
   .how-description {
+    max-width: 58ch;
     margin-top: 12px;
   }
 
   .how-flow {
-    margin-top: 16px;
+    margin-top: 18px;
   }
 }
 
@@ -1017,19 +1076,30 @@
     line-height: 1.5;
   }
 
+  .empty__title {
+    line-height: 1.38;
+  }
+
+  .hero-selection__cursor {
+    right: -10px;
+    bottom: -11px;
+    width: 15px;
+    height: 15px;
+  }
+
   .how-flow {
-    gap: 11px;
-    margin-top: 14px;
+    gap: 6px;
+    margin-top: 16px;
     padding-top: 14px;
   }
 
   .how-flow__step {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
   }
 
   .how-flow__step:not(:last-child)::before,
   .how-flow__step:not(:last-child)::after {
-    height: 10px;
+    width: calc(100% + 6px - 30px);
   }
 
   .how-demo {

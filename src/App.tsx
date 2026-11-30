@@ -500,7 +500,7 @@ export default function App() {
               {status.scope !== 'export' && <Feedback status={status} />}
             </div>
             <span className="statusbar__meta">
-              <span>Cole ou arraste outra imagem para trocar</span>
+              <span className="statusbar__desktop-hint">Cole ou arraste outra imagem para trocar</span>
               <span className="statusbar__item">
                 <Lock size={13} strokeWidth={2} aria-hidden="true" />
                 Processado localmente

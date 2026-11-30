@@ -167,6 +167,15 @@ kbd {
   background: var(--primary-hover);
 }
 
+.btn--danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: #a82723;
+}
+
 .link-button {
   display: inline-flex;
   align-items: center;

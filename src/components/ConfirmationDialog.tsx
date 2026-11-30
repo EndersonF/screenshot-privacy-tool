@@ -52,7 +52,11 @@ export function ConfirmationDialog({ action, onCancel, onConfirm }: Confirmation
         <button ref={cancelButtonRef} type="button" className="btn btn--secondary" onClick={onCancel}>
           {action?.kind === 'export' ? 'Voltar à edição' : 'Cancelar'}
         </button>
-        <button type="button" className="btn btn--primary" onClick={onConfirm}>
+        <button
+          type="button"
+          className={`btn ${action?.kind === 'export' ? 'btn--primary' : 'btn--danger'}`}
+          onClick={onConfirm}
+        >
           {action?.kind === 'export'
             ? 'Continuar mesmo assim'
             : action?.kind === 'new'

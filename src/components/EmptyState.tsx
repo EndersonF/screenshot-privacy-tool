@@ -33,6 +33,21 @@ export function EmptyState({
           <span className="hero-selection">
             seu print
             <span className="hero-selection__handles" aria-hidden="true" />
+            <svg
+              className="hero-selection__cursor"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M5.5 3.2L18.4 13.6L12.3 14.3L15.1 20.1L12.5 21.3L9.8 15.5L5.5 19.4V3.2Z"
+                fill="#141416"
+                stroke="#ffffff"
+                strokeWidth="1.9"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>{' '}
           antes de compartilhar
         </h1>
