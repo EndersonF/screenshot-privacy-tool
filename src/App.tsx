@@ -278,16 +278,28 @@ export default function App() {
   }
 
   const onTrySampleImage = useCallback(async () => {
+    if (pendingActionRef.current) return
+    const request = ++loadSequence.current
+    const previousStatus = snapshotStatus()
+    setMessage(OPENING_IMAGE_MESSAGE)
     try {
-      const response = await fetch('/demo-original.png')
-      if (!response.ok) throw new Error('Falha ao buscar imagem de exemplo.')
-      const blob = await response.blob()
-      const file = new File([blob], 'exemplo-conversa.png', { type: blob.type || 'image/png' })
-      await requestImage(file)
+      // Carrega via <img> (img-src 'self') em vez de fetch() para manter connect-src 'none' em produção.
+      const sample = new Image()
+      sample.src = '/demo-original.png'
+      await sample.decode()
+      const bitmap = await createImageBitmap(sample)
+      if (request !== loadSequence.current || pendingActionRef.current) {
+        bitmap.close()
+        return
+      }
+      commitImage(bitmap, 'exemplo-conversa.png')
     } catch {
-      setMessage('Não foi possível abrir a imagem de exemplo.', 'error')
+      if (request === loadSequence.current) {
+        restoreStatus(previousStatus, OPENING_IMAGE_MESSAGE)
+        setMessage('Não foi possível abrir a imagem de exemplo.', 'error')
+      }
     }
-  }, [requestImage, setMessage])
+  }, [commitImage, restoreStatus, setMessage, snapshotStatus])
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
