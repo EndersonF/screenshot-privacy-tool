@@ -43,7 +43,10 @@ export function PublicInformation() {
       <section id="como-funciona" className="public-section public-section--how" aria-labelledby="how-title">
         <div className="how-layout">
           <div className="how-copy">
-            <h2 id="how-title" className="how-eyebrow">Como funciona</h2>
+            <div className="section-kicker">
+              <span className="section-kicker__num" aria-hidden="true">01</span>
+              <h2 id="how-title" className="how-eyebrow">Como funciona</h2>
+            </div>
             <h3 className="how-lead">Você escolhe o que fica visível.</h3>
             <p className="how-description">
               Adicione a imagem, selecione o que deseja ocultar e confirme. Revise o resultado antes de compartilhar.
@@ -96,6 +99,10 @@ export function PublicInformation() {
       <section id="privacidade" className="public-section public-section--privacy" aria-labelledby="privacy-title">
         <div className="privacy-layout">
           <div className="privacy-layout__lead">
+            <p className="section-kicker section-kicker--muted" aria-hidden="true">
+              <span className="section-kicker__num">02</span>
+              <span>Privacidade</span>
+            </p>
             <h2 id="privacy-title">Privacidade no navegador</h2>
             <div className="public-prose">
               <p>Seu screenshot é editado localmente no navegador e exportado em um novo PNG com as tarjas fundidas nos pixels — sem metadados EXIF do arquivo original.</p>
@@ -121,6 +128,10 @@ export function PublicInformation() {
 
       <section className="public-section public-section--faq" aria-labelledby="faq-title">
         <div className="faq-container">
+          <p className="section-kicker section-kicker--center" aria-hidden="true">
+            <span className="section-kicker__num">03</span>
+            <span>Dúvidas</span>
+          </p>
           <h2 id="faq-title">Perguntas frequentes</h2>
           <div className="faq">
             {questions.map(({ question, answer }, index) => {

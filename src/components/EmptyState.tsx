@@ -28,7 +28,14 @@ export function EmptyState({
   return (
     <div className="empty">
       <div className="empty__inner">
-        <h1 className="empty__title">Proteja seu print antes de compartilhar</h1>
+        <h1 className="empty__title">
+          Proteja{' '}
+          <span className="hero-selection">
+            seu print
+            <span className="hero-selection__handles" aria-hidden="true" />
+          </span>{' '}
+          antes de compartilhar
+        </h1>
         <p className="empty__subtitle">
           Coloque tarjas sólidas para esconder dados pessoais em imagens e screenshots. Depois, copie ou baixe o resultado.
         </p>
