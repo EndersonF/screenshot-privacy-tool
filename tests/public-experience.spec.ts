@@ -219,3 +219,50 @@ test('dropzone é clicável, botão de exemplo abre o editor e mobile respeita c
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
 })
+
+test('Testar com imagem de exemplo funciona sob CSP de produção com connect-src none', async ({ page }) => {
+  await page.route('**/', async (route) => {
+    if (route.request().resourceType() !== 'document') {
+      await route.continue()
+      return
+    }
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      headers: {
+        ...response.headers(),
+        'content-security-policy': "connect-src 'none'; img-src 'self' blob:;",
+      },
+    })
+  })
+
+  await page.addInitScript(() => {
+    const violations: Array<{ directive: string; blockedURI: string }> = []
+    ;(window as unknown as { __cspViolations: typeof violations }).__cspViolations = violations
+    window.addEventListener('securitypolicyviolation', (event) => {
+      violations.push({ directive: event.violatedDirective, blockedURI: event.blockedURI })
+    })
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Testar com imagem de exemplo' }).click()
+  await expect(page.locator('canvas')).toHaveAttribute('width', '800')
+  await expect(page.locator('canvas')).toHaveAttribute('height', '880')
+
+  const bounds = (await page.locator('canvas').boundingBox())!
+  await page.mouse.move(bounds.x + bounds.width * 0.45, bounds.y + bounds.height * 0.65)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + bounds.width * 0.85, bounds.y + bounds.height * 0.72, { steps: 4 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Ocultar seleção atual' }).click()
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Baixar PNG', exact: true }).click()
+  expect((await downloadPromise).suggestedFilename()).toBe('exemplo-conversa-protegido.png')
+
+  const appViolations = await page.evaluate(() => {
+    const all = (window as unknown as { __cspViolations: Array<{ directive: string; blockedURI: string }> }).__cspViolations
+    return all.filter((item) => !item.blockedURI.startsWith('ws://') && !item.blockedURI.startsWith('wss://'))
+  })
+  expect(appViolations).toEqual([])
+})
