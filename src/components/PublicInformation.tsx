@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { ArrowDown, ArrowRight, Check, ChevronDown } from 'lucide-react'
 
 const privacyGuarantees = [
   {
@@ -52,46 +52,89 @@ export function PublicInformation() {
               Adicione a imagem, selecione o que deseja ocultar e confirme. Revise o resultado antes de compartilhar.
             </p>
             <p className="how-flow">
-              <span className="how-flow__step">Adicione.</span>{' '}
-              <span className="how-flow__step">Oculte.</span>{' '}
-              <span className="how-flow__step">Compartilhe.</span>
+              <span className="how-flow__step how-flow__step--1">
+                <span className="how-flow__check" aria-hidden="true">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                Adicione.
+              </span>{' '}
+              <span className="how-flow__step how-flow__step--2">
+                <span className="how-flow__check" aria-hidden="true">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                Oculte.
+              </span>{' '}
+              <span className="how-flow__step how-flow__step--3">
+                <span className="how-flow__check" aria-hidden="true">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                Compartilhe.
+              </span>
             </p>
           </div>
 
           <figure className="how-demo">
-            <div className="how-comparison">
-              <div className="how-example">
-                <p className="how-example__label">
-                  <span>Antes</span>
-                  <small>Imagem original</small>
-                </p>
-                <img
-                  className="how-example__capture"
-                  src="/demo-original.png"
-                  alt="Conversa fictícia de atendimento com e-mail e telefone visíveis."
-                  width={400}
-                  height={440}
-                  loading="lazy"
-                />
-              </div>
-              <div className="how-example">
-                <p className="how-example__label">
-                  <span>Depois</span>
-                  <small>No Tampei</small>
-                </p>
-                <img
-                  className="how-example__capture"
-                  src="/demo-protected.png"
-                  alt="A mesma conversa, com tarjas pretas sobre o e-mail e o telefone."
-                  width={400}
-                  height={440}
-                  loading="lazy"
-                />
-              </div>
+            <div className="how-demo__chrome" aria-hidden="true">
+              <span className="how-demo__dots">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span className="how-demo__tag">comparativo · tarjas nos pixels</span>
             </div>
-            <figcaption className="how-demo__caption">
-              Conversa fictícia. Ocultações manuais no Tampei.
-            </figcaption>
+            <div className="how-demo__body">
+              <div className="how-comparison">
+                <div className="how-example how-example--before">
+                  <div className="how-example__frame">
+                    <p className="how-example__label">
+                      <span className="how-example__heading">
+                        <span className="how-example__dot" aria-hidden="true" />
+                        Antes
+                      </span>
+                      <small>Imagem original</small>
+                    </p>
+                    <img
+                      className="how-example__capture"
+                      src="/demo-original.png"
+                      alt="Conversa fictícia de atendimento com e-mail e telefone visíveis."
+                      width={400}
+                      height={440}
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+
+                <span className="how-comparison__arrow" aria-hidden="true">
+                  <ArrowRight className="how-comparison__icon--desktop" size={15} strokeWidth={2.2} />
+                  <ArrowDown className="how-comparison__icon--mobile" size={15} strokeWidth={2.2} />
+                </span>
+
+                <div className="how-example how-example--after">
+                  <div className="how-example__frame">
+                    <p className="how-example__label">
+                      <span className="how-example__heading">
+                        <span className="how-example__badge" aria-hidden="true">
+                          <Check size={10} strokeWidth={3} />
+                        </span>
+                        Depois
+                      </span>
+                      <small>No Tampei</small>
+                    </p>
+                    <img
+                      className="how-example__capture"
+                      src="/demo-protected.png"
+                      alt="A mesma conversa, com tarjas pretas sobre o e-mail e o telefone."
+                      width={400}
+                      height={440}
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+              </div>
+              <figcaption className="how-demo__caption">
+                Conversa fictícia. Ocultações manuais no Tampei.
+              </figcaption>
+            </div>
           </figure>
         </div>
       </section>

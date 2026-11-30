@@ -337,8 +337,8 @@
 
 .how-layout {
   display: grid;
-  grid-template-columns: minmax(248px, 276px) minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: minmax(228px, 252px) minmax(0, 1fr);
+  gap: 28px;
   align-items: center;
 }
 
@@ -360,7 +360,7 @@
 }
 
 .how-lead {
-  max-width: 15.5ch;
+  max-width: 14.5ch;
   margin: 0;
   color: var(--text);
   font-size: clamp(1.62rem, 1.38rem + 0.8vw, 1.96rem);
@@ -372,52 +372,203 @@
 .how-description {
   margin: 14px 0 0;
   color: var(--text-secondary);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   line-height: 1.6;
 }
 
+/* Trilha sequencial animada: Adicione -> Oculte -> Compartilhe. */
 .how-flow {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
+  flex-direction: column;
+  gap: 14px;
   margin: 22px 0 0;
-  padding-top: 16px;
+  padding-top: 18px;
   border-top: 1px dashed var(--border-strong);
-  counter-reset: how-step;
 }
 
 .how-flow__step {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: var(--text);
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  counter-increment: how-step;
-}
-
-.how-flow__step::before {
-  content: counter(how-step, decimal-leading-zero);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 5px;
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--surface);
+  gap: 11px;
+  width: fit-content;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.93rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
+.how-flow__step:not(:last-child)::before,
+.how-flow__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 23px;
+  width: 2px;
+  height: 13px;
+  border-radius: 1px;
+}
+
+.how-flow__step:not(:last-child)::before {
+  background: var(--border);
+}
+
+.how-flow__step:not(:last-child)::after {
+  background: var(--success);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+.how-flow__check {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: #ffffff;
+}
+
+.how-flow__check svg {
+  opacity: 0;
+  transform: scale(0.45);
+}
+
+.how-flow__step--1 {
+  animation: how-step-text-1 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--1 .how-flow__check {
+  animation: how-step-badge-1 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--1 .how-flow__check svg {
+  animation: how-step-icon-1 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--1::after {
+  animation: how-step-line-1 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--2 {
+  animation: how-step-text-2 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--2 .how-flow__check {
+  animation: how-step-badge-2 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--2 .how-flow__check svg {
+  animation: how-step-icon-2 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--2::after {
+  animation: how-step-line-2 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--3 {
+  animation: how-step-text-3 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--3 .how-flow__check {
+  animation: how-step-badge-3 6.6s var(--ease) infinite;
+}
+
+.how-flow__step--3 .how-flow__check svg {
+  animation: how-step-icon-3 6.6s var(--ease) infinite;
+}
+
+@keyframes how-step-text-1 {
+  0%, 6%, 94%, 100% { color: var(--text-secondary); }
+  11%, 86% { color: var(--text); }
+}
+
+@keyframes how-step-badge-1 {
+  0%, 6%, 94%, 100% { background: var(--surface); border-color: var(--border-strong); transform: scale(1); }
+  11% { background: var(--success); border-color: var(--success); transform: scale(1.1); }
+  16%, 86% { background: var(--success); border-color: var(--success); transform: scale(1); }
+}
+
+@keyframes how-step-icon-1 {
+  0%, 7%, 94%, 100% { opacity: 0; transform: scale(0.45); }
+  12%, 86% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes how-step-line-1 {
+  0%, 16%, 94%, 100% { transform: scaleY(0); }
+  25%, 86% { transform: scaleY(1); }
+}
+
+@keyframes how-step-text-2 {
+  0%, 26%, 94%, 100% { color: var(--text-secondary); }
+  31%, 86% { color: var(--text); }
+}
+
+@keyframes how-step-badge-2 {
+  0%, 26%, 94%, 100% { background: var(--surface); border-color: var(--border-strong); transform: scale(1); }
+  31% { background: var(--success); border-color: var(--success); transform: scale(1.1); }
+  36%, 86% { background: var(--success); border-color: var(--success); transform: scale(1); }
+}
+
+@keyframes how-step-icon-2 {
+  0%, 27%, 94%, 100% { opacity: 0; transform: scale(0.45); }
+  32%, 86% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes how-step-line-2 {
+  0%, 36%, 94%, 100% { transform: scaleY(0); }
+  45%, 86% { transform: scaleY(1); }
+}
+
+@keyframes how-step-text-3 {
+  0%, 46%, 94%, 100% { color: var(--text-secondary); }
+  51%, 86% { color: var(--text); }
+}
+
+@keyframes how-step-badge-3 {
+  0%, 46%, 94%, 100% { background: var(--surface); border-color: var(--border-strong); transform: scale(1); }
+  51% { background: var(--success); border-color: var(--success); transform: scale(1.1); }
+  56%, 86% { background: var(--success); border-color: var(--success); transform: scale(1); }
+}
+
+@keyframes how-step-icon-3 {
+  0%, 47%, 94%, 100% { opacity: 0; transform: scale(0.45); }
+  52%, 86% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-flow__step {
+    animation: none;
+    color: var(--text);
+  }
+
+  .how-flow__step::after {
+    animation: none;
+    transform: scaleY(1);
+  }
+
+  .how-flow__check {
+    animation: none;
+    background: var(--success);
+    border-color: var(--success);
+  }
+
+  .how-flow__check svg {
+    animation: none;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Vitrine Antes / Depois */
 .how-demo {
   margin: 0;
   min-width: 0;
-  padding: 18px 18px 14px;
+  overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   background-color: var(--workspace);
@@ -426,10 +577,67 @@
   box-shadow: var(--shadow-tactile);
 }
 
+.how-demo__chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.how-demo__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.how-demo__dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.how-demo__tag {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.how-demo__body {
+  padding: 16px 16px 14px;
+}
+
 .how-comparison {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
+}
+
+.how-comparison__arrow {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.how-comparison__icon--mobile {
+  display: none;
 }
 
 .how-example {
@@ -437,24 +645,66 @@
   min-width: 0;
 }
 
+.how-example__frame {
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.how-example--after .how-example__frame {
+  border-color: rgba(0, 0, 0, 0.22);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.09);
+}
+
 .how-example__label {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 8px;
-  padding-inline: 2px;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
   color: var(--text);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 650;
   letter-spacing: -0.01em;
-  line-height: 1.3;
+  line-height: 1.25;
+}
+
+.how-example--after .how-example__label {
+  background: var(--surface);
+}
+
+.how-example__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.how-example__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.how-example__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--success);
+  color: #ffffff;
 }
 
 .how-example__label small {
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -464,10 +714,7 @@
   width: 100%;
   max-width: 400px;
   height: auto;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  border-radius: 10px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .how-demo__caption {
@@ -771,34 +1018,62 @@
   }
 
   .how-flow {
-    gap: 8px 14px;
+    gap: 11px;
     margin-top: 14px;
-    padding-top: 12px;
+    padding-top: 14px;
   }
 
   .how-flow__step {
-    font-size: 0.84rem;
+    font-size: 0.9rem;
+  }
+
+  .how-flow__step:not(:last-child)::before,
+  .how-flow__step:not(:last-child)::after {
+    height: 10px;
   }
 
   .how-demo {
-    padding: 14px 12px 12px;
     border-radius: 14px;
+  }
+
+  .how-demo__chrome {
+    padding: 8px 12px;
+  }
+
+  .how-demo__body {
+    padding: 12px;
   }
 
   .how-comparison {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 10px;
+  }
+
+  .how-comparison__arrow {
+    position: static;
+    transform: none;
+    margin: -2px auto;
+    width: 28px;
+    height: 28px;
+  }
+
+  .how-comparison__icon--desktop {
+    display: none;
+  }
+
+  .how-comparison__icon--mobile {
+    display: block;
   }
 
   .how-example {
     width: 100%;
-    max-width: 300px;
+    max-width: 340px;
     margin-inline: auto;
   }
 
   .how-example__label {
-    margin-bottom: 6px;
-    font-size: 0.875rem;
+    padding: 7px 10px;
+    font-size: 0.84rem;
   }
 
   .how-demo__caption {

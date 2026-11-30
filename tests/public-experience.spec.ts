@@ -164,8 +164,8 @@ test('seção Como funciona exibe comparativo estático Antes e Depois com asset
   await expect(afterImg).toHaveAttribute('height', '440')
 
   await beforeImg.scrollIntoViewIfNeeded()
-  await expect.poll(() => beforeImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 400 && img.naturalHeight === 440)).toBe(true)
-  await expect.poll(() => afterImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 400 && img.naturalHeight === 440)).toBe(true)
+  await expect.poll(() => beforeImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 800 && img.naturalHeight === 880)).toBe(true)
+  await expect.poll(() => afterImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 800 && img.naturalHeight === 880)).toBe(true)
 
   // Apenas uma região de anúncio global na página
   await expect(page.locator('[role="status"]')).toHaveCount(1)
@@ -206,8 +206,8 @@ test('dropzone é clicável, botão de exemplo abre o editor e mobile respeita c
 
   // Link discreto "Testar com imagem de exemplo" abre a imagem de demonstração no editor
   await page.getByRole('button', { name: 'Testar com imagem de exemplo' }).click()
-  await expect(page.locator('canvas')).toHaveAttribute('width', '400')
-  await expect(page.locator('canvas')).toHaveAttribute('height', '440')
+  await expect(page.locator('canvas')).toHaveAttribute('width', '800')
+  await expect(page.locator('canvas')).toHaveAttribute('height', '880')
 
   // Volta para a LP e valida ergonomia mobile em 390x844
   await page.getByRole('button', { name: 'Nova imagem' }).click()
