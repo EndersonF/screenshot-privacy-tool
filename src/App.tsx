@@ -436,6 +436,7 @@ export default function App() {
               busy={gestureActive}
               canZoomIn={canZoomIn}
               canZoomOut={canZoomOut}
+              modifierKey={MODIFIER_KEY}
               onZoomIn={() => viewAction(() => zoom(1))}
               onZoomOut={() => viewAction(() => zoom(-1))}
               onFit={() => viewAction(fit)}

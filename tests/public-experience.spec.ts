@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('FAQ mantém uma resposta aberta e funciona com Enter, Espaço e Tab', async ({ page }) => {
   await page.goto('/')
   const questions = page.locator('.faq__question')
-  await expect(questions).toHaveCount(7)
+  await expect(questions).toHaveCount(4)
   await expect(questions.nth(0)).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('.faq__answer:visible')).toHaveCount(1)
 
@@ -17,7 +17,7 @@ test('FAQ mantém uma resposta aberta e funciona com Enter, Espaço e Tab', asyn
   await page.keyboard.press('Space')
   await expect(page.locator('.faq__answer:visible')).toHaveCount(0)
 
-  for (let index = 0; index < 7; index += 1) {
+  for (let index = 0; index < 4; index += 1) {
     const question = questions.nth(index)
     await question.click()
     const panelId = await question.getAttribute('aria-controls')
@@ -26,13 +26,11 @@ test('FAQ mantém uma resposta aberta e funciona com Enter, Espaço e Tab', asyn
   }
 
   // Valida que o FAQ de zoom e remoção contém as instruções corretas
-  const zoomAnswer = page.locator('#faq-answer-3')
-  await expect(zoomAnswer).not.toContainText('dois dedos')
-  await expect(zoomAnswer).toContainText('Mover imagem')
-  await expect(zoomAnswer).toContainText('desativar')
-
-  const removeAnswer = page.locator('#faq-answer-4')
-  await expect(removeAnswer).toContainText('Remover ocultação')
+  const zoomAndRemoveAnswer = page.locator('#faq-answer-2')
+  await expect(zoomAndRemoveAnswer).not.toContainText('dois dedos')
+  await expect(zoomAndRemoveAnswer).toContainText('Mover imagem')
+  await expect(zoomAndRemoveAnswer).toContainText('desativar')
+  await expect(zoomAndRemoveAnswer).toContainText('Remover ocultação')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const duration = await questions.last().locator('svg').evaluate((element) =>

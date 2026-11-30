@@ -130,6 +130,7 @@ export function SelectionPopover({
             type="button"
             className="btn btn--confirm selection-popover__btn"
             aria-label="Ocultar seleção atual"
+            title="Ocultar seleção atual (Enter)"
             onClick={onHide}
           >
             <EyeOff size={14} strokeWidth={2.2} aria-hidden="true" />

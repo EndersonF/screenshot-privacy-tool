@@ -70,12 +70,13 @@ export function EditorToolbar({
             onClick={onHide}
             disabled={!canHide}
             aria-describedby="selection-hint"
+            title="Ocultar região (Enter)"
           >
             <EyeOff size={16} strokeWidth={2} aria-hidden="true" />
             Ocultar região
           </button>
           {canRemove && (
-            <button type="button" className="btn btn--ghost" onClick={onRemove}>
+            <button type="button" className="btn btn--ghost" onClick={onRemove} title="Remover ocultação (Delete)">
               <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
               Remover ocultação
             </button>

@@ -61,16 +61,15 @@ export function EmptyState({
           >
             Escolher arquivo
           </button>
-          <p className="dropzone__formats">PNG, JPG ou WebP</p>
+          <p className="dropzone__meta">
+            <span>PNG, JPG ou WebP</span>
+            <span className="dropzone__meta-sep" aria-hidden="true">·</span>
+            <button type="button" className="link-button dropzone__sample" onClick={onTrySample}>
+              Testar com imagem de exemplo
+            </button>
+          </p>
           <Feedback status={status} className="dropzone__feedback" />
         </section>
-
-        <p className="empty__sample">
-          Quer experimentar antes?{' '}
-          <button type="button" className="link-button" onClick={onTrySample}>
-            Testar com imagem de exemplo
-          </button>
-        </p>
 
         <p className="privacy-note">
           <Lock size={14} strokeWidth={2} aria-hidden="true" />
