@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { Point } from './redaction'
 
 const MAX_SCALE = 4
@@ -15,7 +15,7 @@ export function useImageView(image: ImageBitmap | null, onGeometryChange: () => 
   const [scale, setScale] = useState(1)
   const [minimum, setMinimum] = useState(1)
 
-  const centerPoint = (resizing = false): Point | null => {
+  const centerPoint = useCallback((resizing = false): Point | null => {
     const viewport = viewportRef.current
     const canvas = canvasRef.current
     const view = viewRef.current
@@ -36,9 +36,9 @@ export function useImageView(image: ImageBitmap | null, onGeometryChange: () => 
       x: (view.scrollLeft + view.width / 2 - left) / view.scale,
       y: (view.scrollTop + view.height / 2 - top) / view.scale,
     }
-  }
+  }, [image])
 
-  const display = (next: ViewGeometry, center: Point | null) => {
+  const display = useCallback((next: ViewGeometry, center: Point | null) => {
     const viewport = viewportRef.current
     const canvas = canvasRef.current
     if (!viewport || !canvas || !image) return
@@ -51,7 +51,7 @@ export function useImageView(image: ImageBitmap | null, onGeometryChange: () => 
     viewRef.current = { ...next, scrollLeft: viewport.scrollLeft, scrollTop: viewport.scrollTop }
     setScale(next.scale)
     setMinimum(next.minimum)
-  }
+  }, [image])
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current
@@ -97,21 +97,46 @@ export function useImageView(image: ImageBitmap | null, onGeometryChange: () => 
       viewport.removeEventListener('scroll', rememberScroll)
       viewRef.current = null
     }
-    // Os callbacks só leem refs; uma nova imagem inicia outro enquadramento.
-  }, [image, onGeometryChange])
+  }, [image, onGeometryChange, centerPoint, display])
 
-  const zoom = (direction: 1 | -1) => {
+  const zoom = useCallback((direction: 1 | -1, clientPoint?: Point) => {
+    const viewport = viewportRef.current
+    const canvas = canvasRef.current
     const current = viewRef.current
-    if (!current) return
+    if (!viewport || !canvas || !image || !current) return
     const nextScale = Math.max(current.minimum, Math.min(MAX_SCALE, current.scale * SCALE_STEP ** direction))
     if (nextScale === current.scale) return
-    display({ ...current, scale: nextScale, fitting: nextScale === current.minimum }, centerPoint())
-  }
 
-  const fit = () => {
+    if (!clientPoint) {
+      display({ ...current, scale: nextScale, fitting: nextScale === current.minimum }, centerPoint())
+      return
+    }
+
+    const bounds = viewport.getBoundingClientRect()
+    const displayed = canvas.getBoundingClientRect()
+    const offsetX = clientPoint.x - (bounds.left + viewport.clientLeft)
+    const offsetY = clientPoint.y - (bounds.top + viewport.clientTop)
+    const imageX = (clientPoint.x - displayed.left) * image.width / displayed.width
+    const imageY = (clientPoint.y - displayed.top) * image.height / displayed.height
+    canvas.style.width = `${image.width * nextScale}px`
+    canvas.style.height = `${image.height * nextScale}px`
+    viewport.scrollLeft = imageX * nextScale + canvas.offsetLeft - offsetX
+    viewport.scrollTop = imageY * nextScale + canvas.offsetTop - offsetY
+    viewRef.current = {
+      ...current,
+      scale: nextScale,
+      fitting: nextScale === current.minimum,
+      scrollLeft: viewport.scrollLeft,
+      scrollTop: viewport.scrollTop,
+    }
+    setScale(nextScale)
+    setMinimum(current.minimum)
+  }, [centerPoint, display, image])
+
+  const fit = useCallback(() => {
     const current = viewRef.current
     if (current) display({ ...current, scale: current.minimum, fitting: true }, null)
-  }
+  }, [display])
 
   return {
     viewportRef,

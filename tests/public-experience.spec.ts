@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('FAQ mantém uma resposta aberta e funciona com Enter, Espaço e Tab', async ({ page }) => {
   await page.goto('/')
   const questions = page.locator('.faq__question')
-  await expect(questions).toHaveCount(7)
+  await expect(questions).toHaveCount(4)
   await expect(questions.nth(0)).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('.faq__answer:visible')).toHaveCount(1)
 
@@ -17,7 +17,7 @@ test('FAQ mantém uma resposta aberta e funciona com Enter, Espaço e Tab', asyn
   await page.keyboard.press('Space')
   await expect(page.locator('.faq__answer:visible')).toHaveCount(0)
 
-  for (let index = 0; index < 7; index += 1) {
+  for (let index = 0; index < 4; index += 1) {
     const question = questions.nth(index)
     await question.click()
     const panelId = await question.getAttribute('aria-controls')
@@ -26,13 +26,11 @@ test('FAQ mantém uma resposta aberta e funciona com Enter, Espaço e Tab', asyn
   }
 
   // Valida que o FAQ de zoom e remoção contém as instruções corretas
-  const zoomAnswer = page.locator('#faq-answer-3')
-  await expect(zoomAnswer).not.toContainText('dois dedos')
-  await expect(zoomAnswer).toContainText('Mover imagem')
-  await expect(zoomAnswer).toContainText('desativar')
-
-  const removeAnswer = page.locator('#faq-answer-4')
-  await expect(removeAnswer).toContainText('Remover ocultação')
+  const zoomAndRemoveAnswer = page.locator('#faq-answer-2')
+  await expect(zoomAndRemoveAnswer).not.toContainText('dois dedos')
+  await expect(zoomAndRemoveAnswer).toContainText('Mover imagem')
+  await expect(zoomAndRemoveAnswer).toContainText('desativar')
+  await expect(zoomAndRemoveAnswer).toContainText('Remover ocultação')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const duration = await questions.last().locator('svg').evaluate((element) =>
@@ -166,8 +164,8 @@ test('seção Como funciona exibe comparativo estático Antes e Depois com asset
   await expect(afterImg).toHaveAttribute('height', '440')
 
   await beforeImg.scrollIntoViewIfNeeded()
-  await expect.poll(() => beforeImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 400 && img.naturalHeight === 440)).toBe(true)
-  await expect.poll(() => afterImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 400 && img.naturalHeight === 440)).toBe(true)
+  await expect.poll(() => beforeImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 800 && img.naturalHeight === 880)).toBe(true)
+  await expect.poll(() => afterImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth === 800 && img.naturalHeight === 880)).toBe(true)
 
   // Apenas uma região de anúncio global na página
   await expect(page.locator('[role="status"]')).toHaveCount(1)
@@ -187,5 +185,37 @@ test('seção Como funciona exibe comparativo estático Antes e Depois com asset
     expect(mobileAfterBox.y).toBeGreaterThan(mobileBeforeBox.y + mobileBeforeBox.height)
     expect(Math.abs(mobileBeforeBox.x - mobileAfterBox.x)).toBeLessThan(4)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
+test('dropzone é clicável, botão de exemplo abre o editor e mobile respeita copy e alvos de toque', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+
+  // No desktop, a demo Antes/Depois renderiza com boa legibilidade (>= 300px por imagem)
+  const beforeImg = page.getByRole('img', { name: 'Conversa fictícia de atendimento com e-mail e telefone visíveis.' })
+  await beforeImg.scrollIntoViewIfNeeded()
+  expect((await beforeImg.boundingBox())!.width).toBeGreaterThanOrEqual(300)
+
+  // Clicar no corpo da dropzone (fora do botão) dispara o filechooser
+  const dropzone = page.getByRole('region', { name: 'Área para colar ou arrastar uma imagem' })
+  await dropzone.scrollIntoViewIfNeeded()
+  const chooserPromise = page.waitForEvent('filechooser')
+  await dropzone.click({ position: { x: 24, y: 24 } })
+  await chooserPromise
+
+  // Link discreto "Testar com imagem de exemplo" abre a imagem de demonstração no editor
+  await page.getByRole('button', { name: 'Testar com imagem de exemplo' }).click()
+  await expect(page.locator('canvas')).toHaveAttribute('width', '800')
+  await expect(page.locator('canvas')).toHaveAttribute('height', '880')
+
+  // Volta para a LP e valida ergonomia mobile em 390x844
+  await page.getByRole('button', { name: 'Nova imagem' }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.dropzone__title--mobile')).toBeVisible()
+  await expect(page.locator('.dropzone__title--desktop')).toBeHidden()
+  expect((await page.getByRole('button', { name: 'Escolher arquivo' }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  for (const link of await page.locator('.public-nav a, .public-footer a').all()) {
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
 })

@@ -11,6 +11,7 @@ type EditorToolbarProps = {
   canRedo: boolean
   hasRedactions: boolean
   moving: boolean
+  modifierKey: string
   onHide: () => void
   onRemove: () => void
   onUndo: () => void
@@ -31,6 +32,7 @@ export function EditorToolbar({
   canRedo,
   hasRedactions,
   moving,
+  modifierKey,
   onHide,
   onRemove,
   onUndo,
@@ -68,12 +70,13 @@ export function EditorToolbar({
             onClick={onHide}
             disabled={!canHide}
             aria-describedby="selection-hint"
+            title="Ocultar região (Enter)"
           >
             <EyeOff size={16} strokeWidth={2} aria-hidden="true" />
             Ocultar região
           </button>
           {canRemove && (
-            <button type="button" className="btn btn--ghost" onClick={onRemove}>
+            <button type="button" className="btn btn--ghost" onClick={onRemove} title="Remover ocultação (Delete)">
               <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
               Remover ocultação
             </button>
@@ -85,7 +88,7 @@ export function EditorToolbar({
             onClick={onUndo}
             disabled={!canUndo}
             aria-label="Desfazer"
-            title="Desfazer"
+            title={`Desfazer (${modifierKey}+Z)`}
           >
             <Undo2 size={17} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -95,7 +98,7 @@ export function EditorToolbar({
             onClick={onRedo}
             disabled={!canRedo}
             aria-label="Refazer"
-            title="Refazer"
+            title={`Refazer (${modifierKey === '⌘' ? '⌘+Shift+Z' : 'Ctrl+Y'})`}
           >
             <Redo2 size={17} strokeWidth={2} aria-hidden="true" />
           </button>
